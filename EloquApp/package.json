@@ -1,15 +1,13 @@
 {
   "name": "eloquapp",
-  "version": "1.0.0",
-  "description": "",
+  "version": "1.0.2",
   "main": "server.js",
   "scripts": {
     "start": "node server",
     "dev": "node --watch server"
   },
-  "keywords": [],
-  "author": "",
-  "license": "ISC",
+  "author": "tpreisig",
+  "license": "MIT",
   "type": "module",
   "dependencies": {
     "ejs": "^6.0.1",

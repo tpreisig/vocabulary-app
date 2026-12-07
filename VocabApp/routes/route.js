@@ -1,33 +1,55 @@
 import express from "express";
-import { fileURLToPath } from "node:url";
-import { dirname, join } from "node:path";
 
-const __dirname = dirname(fileURLToPath(import.meta.url));
 const router = express.Router();
 
-const data =
-    (await import("../../data/vocabulary.json", { with: { type: "json" } })).default ??
-    [];
+const { default: data } = await import(
+    "../../data/vocabulary.json",
+    { with: { type: "json" } }
+);
 
-const byId = new Map(data.map((entry) => [entry.id, entry]));
-let currentWord = data[0] ?? null;
+// Validate the fields required for lookup and display.
+if (
+    !Array.isArray(data) ||
+    data.some(
+        (entry) =>
+            !entry ||
+            typeof entry.word !== "string" ||
+            entry.word.trim() === "" ||
+            typeof entry.meaning !== "string"
+    )
+) {
+    throw new Error("Invalid vocabulary data");
+}
 
-router.get("/", (_req, res) => {
-    res.render("index", {
-        vocX: currentWord,
-        words: data,
-    });
-});
+const byWord = new Map(data.map((entry) => [entry.word, entry]));
 
-router.post("/more", (req, res) => {
-    const id = req.body.details;
-    const next = byId.get(id);
+if (byWord.size !== data.length) {
+    throw new Error("Duplicate vocabulary words");
+}
 
-    if (next) {
-        currentWord = next;
+router.get("/", (req, res) => {
+    const requestedWord = req.query.word;
+
+    if (
+        requestedWord !== undefined &&
+        (typeof requestedWord !== "string" || requestedWord.trim() === "")
+    ) {
+        return res.status(400).send("word must be a non-empty string");
     }
 
-    res.redirect("/");
+    const selected =
+        requestedWord === undefined
+            ? data[0] ?? null
+            : byWord.get(requestedWord);
+
+    if (requestedWord !== undefined && !selected) {
+        return res.status(404).send("Word not found");
+    }
+
+    return res.render("index", {
+        vocX: selected,
+        words: data,
+    });
 });
 
 export default router;
