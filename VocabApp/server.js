@@ -10,17 +10,25 @@ const PORT = process.env.PORT || 3232;
 const app = express();
 
 app.set("view engine", "ejs");
-app.set("views", "./views");
+app.set("views", join(__dirname, "views"));
 
 app.use(express.urlencoded({ extended: true }));
 app.use(express.json());
 app.use(express.static(join(__dirname, 'public')));
-app.use('/', router);
+
+const data =
+    (await import("../data/vocabulary.json", { with: { type: "json" } })).default || [];
+
+const byId = new Map(data.map((entry) => [entry.id, entry]));
+let currentWord = data[0] || null;
+
+
+app.use(router);
 
 app.use((_req, res) => {
-    res.status(404).redirect('/');
-})
+    res.redirect('/');
+});
 
-app.listen(PORT, function () {
+app.listen(PORT, () => {
     console.log(`Application running on http://localhost:${PORT}.`);
-})
+});

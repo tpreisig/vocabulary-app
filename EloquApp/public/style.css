@@ -1,3 +1,4 @@
+
 * {
     margin: 0;
     padding: 0;
@@ -20,12 +21,15 @@ body {
 
 .container {
     display: flex;
+    justify-content: center;
     gap: 12px;
     flex-wrap: wrap;
     padding: 30px 42px;
     margin-bottom: 30px;
     background: radial-gradient(skyblue, cornflowerblue);
     border-radius: 9px;
+    max-height: 30vh;
+    min-width: 500px;
 }
 
 .container>button {
